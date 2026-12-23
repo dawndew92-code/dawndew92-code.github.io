@@ -555,6 +555,20 @@ svg.chart .kt-avg{stroke:var(--ink3); stroke-width:1.3; stroke-dasharray:4 4; op
 svg.chart text.kt-avglbl{text-anchor:end; font-size:9.5px; fill:var(--ink3); font-weight:700}
 svg.chart .hit{cursor:pointer}
 #kt-note b{color:var(--ink); font-weight:800}
+/* v3.2: 카테고리별 월별 추세 — PC 컴팩트 비율(높이 214px 고정, viewBox = 카드 실제 폭)
+   글자 12px 안팎, 막대는 슬림하게. 모바일(compact)은 기존 크기 그대로. */
+svg.chart.kt-pc text{font-size:12.5px}
+svg.chart.kt-pc text.cnum{font-size:12px}
+svg.chart.kt-pc text.kt-avglbl{font-size:11.5px}
+/* v3.2: 두 그래프 공용 — 탭/클릭으로 고른 달 강조(막대 뒤 반투명 칼럼) */
+svg.chart .colsel{display:none; fill:var(--accent-soft); stroke:var(--accent); stroke-width:1.4; stroke-opacity:.45}
+svg.chart .colsel.on{display:block}
+/* v3.2: 그래프는 꾹 눌러도 글자가 드래그·선택되지 않게 (툴팁 포함) */
+.chart-box, .chart-box *{
+  -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;
+}
+.chart-box svg.chart{touch-action:manipulation}
+#trend-note b{color:var(--ink); font-weight:800}
 .tbl input.bedit.long{font-size:11px; letter-spacing:-.04em}
 
 /* v3.1: 통장 설정 패널이 카드 밖으로 넘치지 않게(PC 2열 좁은 카드에서 입력줄·방식 목록이 밀려나던 것) */
@@ -1419,6 +1433,7 @@ body::before{max-width:460px; margin:0 auto}
                 <div class="chart-wrap"><div class="chart-inner" id="trend-chart"></div></div>
                 <div class="chart-tip" id="trend-tip" role="tooltip" hidden></div>
               </div>
+              <p class="hint" id="trend-note"></p>
               <p class="hint" id="trend-hint">막대는 그 달 공동지출, 주황 선은 목표 예산, 점선은 월급(오른쪽 눈금)이에요.</p>
             </div>
 </div>
@@ -1442,6 +1457,7 @@ body::before{max-width:460px; margin:0 auto}
           <div class="xfilters" id="kt-chips"></div>
           <div class="chart-box">
             <div class="chart-wrap"><div class="chart-inner" id="kt-chart"></div></div>
+            <div class="chart-tip" id="kt-tip" role="tooltip" hidden></div>
           </div>
           <p class="hint" id="kt-note"></p>
           <p class="hint">카테고리를 눌러 바꾸고, 막대를 누르면 그 달 금액을 알려 줘요.</p>
@@ -1628,6 +1644,9 @@ body::before{max-width:460px; margin:0 auto}
   <div class="help-note" id="help-note" hidden>화면을 스크롤하면 설명이 더 보여요</div>
   <button type="button" class="help-close" id="help-close" onclick="closeHelp()" aria-label="도움말 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
+
+<!-- 저장 안내 토스트 (평소엔 보이지 않고, 저장하면 JS 가 .on 을 붙여 잠깐 보여 준다) -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 /* =========================================================
@@ -2488,8 +2507,17 @@ function kindTrendMonths(year, kind){
 function kindTrendSVG(rows, kind, opts){
   opts = opts || {};
   var compact = !!opts.compact;
-  var W = compact ? 400 : 720, H = compact ? 206 : 250;
-  var padL = compact ? 32 : 46, padR = compact ? 10 : 16, padT = compact ? 16 : 18, padB = compact ? 22 : 26;
+  var W, H, padL, padR, padT, padB;
+  if (compact) {
+    W = 400; H = 206; padL = 32; padR = 10; padT = 16; padB = 22;
+  } else {
+    /* v3.2: PC는 지금 카드의 실제 폭을 viewBox 폭으로 삼아 1:1 크기로 그린다 →
+       세로 높이는 214px 로 고정되고 글자·막대가 카드 폭에 맞춰 같이 커지지 않는다 */
+    var host = el('kt-chart');
+    var cw = (host && host.clientWidth) ? host.clientWidth : 0;
+    W = Math.round(Math.max(560, Math.min(1280, cw || 980)));
+    H = 214; padL = 54; padR = 20; padT = 14; padB = 28;
+  }
   var innerW = W - padL - padR, innerH = H - padT - padB;
   var i, n = rows.length, maxV = 0, cnt = 0, sum = 0;
   for (i = 0; i < n; i++) {
@@ -2497,41 +2525,50 @@ function kindTrendSVG(rows, kind, opts){
     maxV = Math.max(maxV, rows[i].value);
     if (rows[i].value > 0) { cnt += 1; sum += rows[i].value; }
   }
-  var yMax = niceMax(maxV) || 10000;
+  var ax = niceTicks(maxV);
   var color = (kind === 'all') ? 'var(--accent)' : kindColor(kind);
-  var h = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc((kind === 'all') ? '전체' : kindLabel(kind)) + ' 월별 지출 추세">';
+  var h = '<svg class="chart kt-chart' + (compact ? '' : ' kt-pc') + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc((kind === 'all') ? '전체' : kindLabel(kind)) + ' 월별 지출 추세">';
   var g;
-  for (g = 0; g <= 4; g++) {
-    var gy = padT + innerH * g / 4;
+  for (g = 0; g <= ax.n; g++) {
+    var gy = padT + innerH * g / ax.n;
     h += '<line class="grid" x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '"/>';
-    h += '<text class="cnum axis-l" x="' + (padL - 7) + '" y="' + (gy + 3.5).toFixed(1) + '">' + shortNum(yMax * (4 - g) / 4) + '</text>';
+    h += '<text class="cnum axis-l" x="' + (padL - 7) + '" y="' + (gy + (compact ? 3.5 : 4)).toFixed(1) + '">' + shortNum(ax.yMax * (ax.n - g) / ax.n) + '</text>';
   }
   var slot = innerW / n;
-  var bw = Math.min(26, slot * (compact ? 0.56 : 0.48));
+  var bw = compact ? Math.min(26, slot * 0.56) : Math.min(22, slot * 0.34);
+  /* v3.2: 눌러서 고른 달 강조 — 막대 뒤에 깐다 */
+  for (i = 0; i < n; i++) {
+    if (rows[i].future) continue;
+    var csx = padL + slot * (i + 0.5);
+    h += '<rect class="colsel' + (KT_PICK === i ? ' on' : '') + '" data-sel="' + i + '" x="' + (csx - slot / 2 + 1).toFixed(1) + '" y="' + padT + '" width="' + (slot - 2).toFixed(1) + '" height="' + innerH + '" rx="8"/>';
+  }
   for (i = 0; i < n; i++) {
     var m = rows[i];
     var cx = padL + slot * (i + 0.5);
-    if (m.now) {
+    if (m.now && KT_PICK !== i) {
       h += '<rect x="' + (cx - slot / 2 + 1).toFixed(1) + '" y="' + padT + '" width="' + (slot - 2).toFixed(1) +
         '" height="' + innerH + '" rx="8" fill="var(--accent-soft)" opacity=".55"/>';
     }
     if (!m.future && m.value > 0) {
-      var bh = Math.max(2, m.value / yMax * innerH);
+      var bh = Math.max(2, m.value / ax.yMax * innerH);
       h += '<rect class="cbar' + (m.now ? ' now' : '') + '" x="' + (cx - bw / 2).toFixed(1) + '" y="' + (padT + innerH - bh).toFixed(1) +
-        '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="4" style="fill:' + color + '"/>';
+        '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="' + (compact ? 4 : 5) + '" style="fill:' + color + '"/>';
     }
-    h += '<text class="mth' + (m.now ? ' now' : '') + '" x="' + cx.toFixed(1) + '" y="' + (H - (compact ? 7 : 10)) + '">' + m.month + '월</text>';
+    h += '<text class="mth' + (m.now ? ' now' : '') + '" x="' + cx.toFixed(1) + '" y="' + (H - (compact ? 7 : 9)) + '">' + m.month + '월</text>';
   }
   /* 월평균 점선 — 기록이 있는 달이 2개 이상일 때만 */
   if (cnt >= 2) {
     var avg = sum / cnt;
-    var ay = padT + innerH - Math.min(innerH, avg / yMax * innerH);
+    var ay = padT + innerH - Math.min(innerH, avg / ax.yMax * innerH);
     h += '<line class="kt-avg" x1="' + padL + '" y1="' + ay.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + ay.toFixed(1) + '"/>';
     h += '<text class="kt-avglbl" x="' + (W - padR) + '" y="' + (ay - 4).toFixed(1) + '">월평균 ' + shortNum(avg) + '</text>';
   }
   for (i = 0; i < n; i++) {
-    h += '<rect class="hit" x="' + (padL + slot * i).toFixed(1) + '" y="' + padT + '" width="' + slot.toFixed(1) +
-      '" height="' + innerH + '" fill="none" pointer-events="all" onclick="kindTrendPick(' + i + ')" aria-label="' + rows[i].month + '월 보기"/>';
+    var hit = '<rect class="hit" x="' + (padL + slot * i).toFixed(1) + '" y="' + padT + '" width="' + slot.toFixed(1) +
+      '" height="' + innerH + '" fill="none" pointer-events="all"';
+    if (!compact) hit += ' onpointerenter="ktTipShow(event,' + i + ')" onpointermove="ktTipMove(event)" onpointerleave="ktTipHide()"';
+    hit += ' onclick="kindTrendPick(' + i + ')" aria-label="' + rows[i].month + '월 보기"/>';
+    h += hit;
   }
   h += '</svg>';
   return h;
@@ -2575,6 +2612,7 @@ function renderKindTrend(year){
   box.innerHTML = h;
   KT_TREND = kindTrendMonths(year, KIND_TREND);
   var ktCompact = true;    /* 모바일용: 항상 컴팩트한 추세 그래프 */
+  ktTipHide();
   setHTML('kt-chart', kindTrendSVG(KT_TREND, KIND_TREND, { compact: ktCompact }));
   setHTML('kt-note', kindTrendNote(year, KIND_TREND, KT_PICK));
 }
@@ -2584,9 +2622,50 @@ function setKindTrend(kind){
   renderKindTrend(YEAR || parseInt(SELECTED.slice(0, 4), 10));
 }
 function kindTrendPick(i){
+  if (!KT_TREND[i] || KT_TREND[i].future) return;
   KT_PICK = i;
   setHTML('kt-note', kindTrendNote(YEAR || parseInt(SELECTED.slice(0, 4), 10), KIND_TREND, i));
+  markColsel('kt-chart', i);
 }
+/* v3.2: 카테고리별 월별 추세 — PC 마우스 호버 툴팁 (월별 흐름 툴팁과 같은 모양·같은 위치 규칙) */
+function kindTrendTipHTML(i){
+  var rows = KT_TREND, n = rows.length;
+  if (!rows || i < 0 || i >= n) return '';
+  var m = rows[i], j, sum = 0, monthsWith = 0;
+  for (j = 0; j < n; j++) {
+    if (rows[j].future) continue;
+    if (rows[j].value > 0) { sum += rows[j].value; monthsWith += 1; }
+  }
+  var name = (KIND_TREND === 'all') ? '전체' : kindLabel(KIND_TREND);
+  var h = '<b class="tt-m">' + m.month + '월 · ' + esc(name) + '</b>';
+  h += '<span class="tt-r"><i>지출</i><b class="num">' + (m.future ? '—' : won(m.value)) + '</b></span>';
+  var ddTxt = '—';
+  if (!m.future) {
+    if (i === 0) ddTxt = '올해 첫 달';
+    else {
+      var prev = rows[i - 1].value;
+      if (prev > 0) {
+        var dd = m.value - prev;
+        ddTxt = (dd > 0 ? '+' : (dd < 0 ? '-' : '')) + won(Math.abs(dd));
+      } else ddTxt = (m.value > 0) ? '지난달 기록 없음' : '—';
+    }
+  }
+  h += '<span class="tt-r"><i>지난달 대비</i><b class="num">' + ddTxt + '</b></span>';
+  h += '<span class="tt-r"><i>월평균</i><b class="num">' + (monthsWith ? won(Math.round(sum / monthsWith)) : '—') + '</b></span>';
+  return h;
+}
+function ktTipShow(ev, i){
+  if (ev && ev.pointerType === 'touch') return;
+  var tip = el('kt-tip');
+  if (!tip) return;
+  var html = kindTrendTipHTML(i);
+  if (!html) return;
+  tip.innerHTML = html;
+  tip.hidden = false;
+  ktTipMove(ev);
+}
+function ktTipMove(ev){ placeTip(el('kt-tip'), ev); }
+function ktTipHide(){ var t = el('kt-tip'); if (t) t.hidden = true; }
 
 function accountAmount(a, salary){
   if (a.mode === 'bills') return totalBills();
@@ -2784,6 +2863,29 @@ function niceMax(v){
   var m = f <= 1 ? 1 : (f <= 2 ? 2 : (f <= 2.5 ? 2.5 : (f <= 5 ? 5 : 10)));
   return m * exp;
 }
+/* v3.2: 축 눈금 — 0을 포함해 4~5칸으로 딱 떨어지는 값(예: 25만/20만/15만/10만/5만/0).
+   6.3만·18.8만처럼 소수점이 붙던 4등분 눈금을 정리한다. */
+function niceTicks(maxV){
+  maxV = Math.max(0, Number(maxV) || 0);
+  if (maxV <= 0) return { step: 2500, n: 4, yMax: 10000 };
+  var exp = Math.pow(10, Math.floor(Math.log(maxV) / Math.LN10));
+  var mults = [1, 2, 2.5, 5];
+  var best = null, e, i;
+  for (e = -1; e <= 1; e++) {
+    for (i = 0; i < mults.length; i++) {
+      var step = mults[i] * exp * Math.pow(10, e);
+      var n = Math.ceil(maxV / step - 1e-9);
+      if (n >= 2 && n <= 5 && (!best || n > best.n || (n === best.n && step < best.step))) {
+        best = { step: step, n: n, yMax: step * n };
+      }
+    }
+  }
+  if (!best) {
+    var nm = niceMax(maxV) || 10000;
+    best = { step: nm / 4, n: 4, yMax: nm };
+  }
+  return best;
+}
 
 /* 도넛: rows [{label, value, color}] */
 function donutSVG(rows, centerLabel){
@@ -2831,21 +2933,21 @@ function donutLegendHTML(rows){
 /* 월별 막대(지출) + 선(예산) + 점선(수입, 오른쪽 눈금) */
 /* 지금 그려진 월별 흐름 데이터 — 툴팁이 이 값을 읽는다 */
 var TREND = [];
+var TREND_PICK = -1;   /* v3.2: 월별 흐름에서 눌러서 고른 달 (0~11, -1 이면 이번 달) */
 var TIP_T = null;
 function tipShow(ev, i){
   var tip = el('trend-tip'), m = TREND[i];
   if (!tip || !m) return;
+  if (ev && ev.pointerType === 'touch') return;   /* v3.2: 터치는 꾹 누르지 말고 한 번 탭 → 아래 요약 줄 */
   tip.innerHTML = '<b class="tt-m">' + m.month + '월</b>'
     + '<span class="tt-r"><i>지출</i><b class="num">' + won(m.future ? 0 : m.spent) + '</b></span>'
     + '<span class="tt-r"><i>예산</i><b class="num">' + won(m.budget) + '</b></span>'
     + '<span class="tt-r"><i>수입</i><b class="num">' + won(m.income) + '</b></span>';
   tip.hidden = false;
   tipMove(ev);
-  if (TIP_T) { clearTimeout(TIP_T); TIP_T = null; }
-  if (ev && ev.pointerType === 'touch') TIP_T = setTimeout(tipHide, 2600);
 }
-function tipMove(ev){
-  var tip = el('trend-tip');
+/* 툴팁 자리 계산 — 월별 흐름·카테고리 추세가 같은 규칙(마우스/터치 좌표 위, 자리가 없으면 아래)을 쓴다 */
+function placeTip(tip, ev){
   if (!tip || tip.hidden) return;
   var box = tip.parentNode;
   if (!box || !box.getBoundingClientRect) return;
@@ -2856,14 +2958,61 @@ function tipMove(ev){
   var x = p.clientX - br.left, y = p.clientY - br.top;
   var left = Math.max(4, Math.min(Math.max(4, br.width - tw - 4), x - tw / 2));
   var top = y - th - 12;
-  if (top < 4) top = y + 16;
+  if (top < -10) top = y + 16;   /* v3.2: 위에 자리가 없을 때만 포인터 아래로 (카드 안쪽 여백 10px 까지는 위로 허용) */
+  if (top + th > br.height - 4) top = Math.max(4, br.height - th - 4);   /* v3.2: 차트 박스 밖(아래 안내줄)으로 넘치지 않게 */
   tip.style.left = Math.round(left) + 'px';
   tip.style.top = Math.round(top) + 'px';
 }
+function tipMove(ev){ placeTip(el('trend-tip'), ev); }
 function tipHide(){
   if (TIP_T) { clearTimeout(TIP_T); TIP_T = null; }
   var tip = el('trend-tip');
   if (tip) tip.hidden = true;
+}
+/* v3.2: 고른 달 강조 표시(두 그래프 공용) — 그래프를 다시 그리지 않고 colsel 만 켜고 끈다 */
+function markColsel(boxId, i){
+  var box = el(boxId);
+  if (!box || !box.querySelectorAll) return;
+  var sels = box.querySelectorAll('.colsel');
+  for (var k = 0; k < sels.length; k++) {
+    var on = sels[k].getAttribute('data-sel') === String(i);
+    sels[k].setAttribute('class', 'colsel' + (on ? ' on' : ''));
+  }
+}
+/* v3.2: 월별 흐름 — 막대를 한 번 탭/클릭하면 그 달이 강조되고 아래 한 줄 요약이 바뀐다 */
+function trendPick(i){
+  if (!TREND[i] || TREND[i].future) return;
+  TREND_PICK = i;
+  setHTML('trend-note', trendNoteHTML(i));
+  markColsel('trend-chart', i);
+}
+function trendNoteHTML(pickIdx){
+  var rows = TREND, n = rows.length, i;
+  if (!n) return '';
+  var cur = -1, lastWith = -1;
+  for (i = 0; i < n; i++) {
+    if (rows[i].now) cur = i;
+    if (!rows[i].future) lastWith = i;
+  }
+  var idx = (pickIdx !== undefined && pickIdx !== null && pickIdx >= 0 && pickIdx < n && !rows[pickIdx].future) ? pickIdx : (cur >= 0 ? cur : lastWith);
+  if (idx < 0) return '';
+  var m = rows[idx];
+  var parts = [];
+  if (m.spent > 0) {
+    if (idx === 0) parts.push('올해 첫 달이에요');
+    else {
+      var prev = rows[idx - 1].spent;
+      if (prev > 0) {
+        var dd = m.spent - prev;
+        if (dd > 0) parts.push('지난달보다 <b>' + won(dd) + ' 많아요</b>');
+        else if (dd < 0) parts.push('지난달보다 <b>' + won(-dd) + ' 적어요</b>');
+        else parts.push('지난달과 같아요');
+      } else parts.push('지난달 기록 없음');
+    }
+  } else parts.push('이 달에는 기록이 없어요');
+  parts.push('목표 예산 <b>' + won(m.budget) + '</b>');
+  parts.push('수입 <b>' + won(m.income) + '</b>');
+  return '<b>' + m.month + '월 · 지출 ' + won(m.future ? 0 : m.spent) + '</b> — ' + parts.join(' · ');
 }
 function trendSVG(months, opts){
   TREND = months;
@@ -2892,10 +3041,16 @@ function trendSVG(months, opts){
   }
   var slot = innerW / months.length;
   var bw = Math.min(26, slot * (compact ? 0.54 : 0.46));
+  /* v3.2: 눌러서 고른 달 강조 — 막대 뒤에 깐다 */
+  for (i = 0; i < months.length; i++) {
+    if (months[i].future) continue;
+    var csx = padL + slot * (i + 0.5);
+    h += '<rect class="colsel' + (TREND_PICK === i ? ' on' : '') + '" data-sel="' + i + '" x="' + (csx - slot / 2 + 1).toFixed(1) + '" y="' + padT + '" width="' + (slot - 2).toFixed(1) + '" height="' + innerH + '" rx="8"/>';
+  }
   for (i = 0; i < months.length; i++) {
     var m = months[i];
     var cx = padL + slot * (i + 0.5);
-    if (m.now) {
+    if (m.now && TREND_PICK !== i) {
       h += '<rect x="' + (cx - slot / 2 + 1).toFixed(1) + '" y="' + padT + '" width="' + (slot - 2).toFixed(1) +
         '" height="' + innerH + '" rx="8" fill="var(--accent-soft)" opacity=".55"/>';
     }
@@ -2936,7 +3091,7 @@ function trendSVG(months, opts){
     h += '<rect class="hit" x="' + (padL + slot * i).toFixed(1) + '" y="' + padT + '" width="' + slot.toFixed(1) +
       '" height="' + innerH + '" fill="none" pointer-events="all" data-i="' + i + '"' +
       ' onpointerenter="tipShow(event,' + i + ')" onpointermove="tipMove(event)" onpointerleave="tipHide()"' +
-      ' onpointerdown="tipShow(event,' + i + ')" aria-label="' + months[i].month + '월 금액 보기"/>';
+      ' onpointerdown="tipShow(event,' + i + ')" onclick="trendPick(' + i + ')" aria-label="' + months[i].month + '월 금액 보기"/>';
   }
   h += '</svg>';
   return h;
@@ -2994,6 +3149,7 @@ function switchTab(name){
     if (sn) sn.className = (TABS[i] === name ? 'on' : '');
   }
   renderHeader();
+  if (name === 'annual' && typeof renderAnnual === 'function') renderAnnual();   /* v3.2: 화면에 보이는 상태에서 그래프 실제 폭을 재어 컴팩트 비율로 그린다 */
   if (typeof window !== 'undefined' && window.scrollTo) { try { window.scrollTo(0, 0); } catch (e) {} }
 }
 
@@ -3130,7 +3286,7 @@ function accCardHtml(item, idx, a){
   var pct = a.salary > 0 ? Math.min(100, Math.max(0, item.pct)) : 0;
 
   var h = '';
-  h += '<article class="acc c' + (idx % 5) + '" data-acc-id="' + esc(acc.id) + '">';
+  h += '<article class="acc c' + (idx % 5) + (laCard && laCard.id === acc.id ? ' life' : '') + '" data-acc-id="' + esc(acc.id) + '">';
   h += '<div class="acc-head"><div class="acc-title"><i class="acc-dot"></i><span class="acc-name">' + esc(acc.name) + '</span>' + (acc.bank ? '<span class="acc-bank">/ ' + esc(acc.bank) + '</span>' : '') + '<button type="button" class="paybtn' + (paid ? ' done' : '') + '" aria-pressed="' + (paid ? 'true' : 'false') + '" onclick="togglePaid(\'' + acc.id + '\')">' + (paid ? '✓ 이체 완료' : '이체 전') + '</button></div>';
   h += '<div class="acc-tools">';
   h += '<span class="acc-pct num">' + (a.salary > 0 ? item.pct + '%' : '—') + '</span>';
@@ -3498,7 +3654,9 @@ function renderAnnual(){
 
   /* 월별 흐름 그래프 */
   var narrow = true;    /* 모바일용: 창 폭과 상관없이 항상 컴팩트 그래프 */
+  tipHide();
   setHTML('trend-chart', trendSVG(months, { compact: narrow }));
+  setHTML('trend-note', trendNoteHTML(TREND_PICK));
   setText('trend-hint', rowsWithData > 0
     ? (narrow ? '막대는 그 달 공동지출, 주황 선은 목표 예산, 위쪽 점선은 그 달 월급이에요.'
               : '막대는 그 달 공동지출, 주황 선은 목표 예산, 점선은 월급(오른쪽 눈금)이에요.')
@@ -3774,11 +3932,13 @@ function goNow(){
 function shiftPeriod(delta){
   SELECTED = shiftKey(SELECTED, delta);
   KT_PICK = -1;
+  TREND_PICK = -1;
   renderAll();
 }
 function shiftYear(delta){
   YEAR = Math.max(2000, Math.min(2100, (YEAR || parseInt(SELECTED.slice(0, 4), 10)) + delta));
   KT_PICK = -1;
+  TREND_PICK = -1;
   renderHeader();
   renderAnnual();
 }
@@ -3874,7 +4034,7 @@ function accValueNorm(acc, raw){
   if (acc && acc.mode === 'pct') v = Math.min(100, v);
   return v;
 }
-/* 상태에 값을 넣고 저장(localStorage). 화면 전체를 다시 그리지 않아 입력칸·키보드가 그대로 산다 */
+/* 상태에 값을 넣고 로컬 저장소에 기록한다. 화면 전체를 다시 그리지 않아 입력칸·키보드가 그대로 산다 */
 function accValueApply(id, raw){
   var acc = findAcc(id);
   if (!acc) return null;
@@ -4728,22 +4888,32 @@ var HELP_PTS = {
       t: '월급 수정', d: '월급이 바뀌면 여기서 금액과 입금일을 바로 고쳐요.' },
     { sel: '#acc-grid .acc',
       t: '통장 카드', d: '이체를 마치면 ‘이체 전’을 눌러 체크! ‘설정’에서 배분 방식도 바꿔요.' },
+    { sel: '#acc-grid article.acc.life',
+      t: '생활비 통장', d: '공동생활비 탭 기준 총액으로 자동으로 연동돼요. 여기서 고쳐도 같이 바뀌어요.' },
     { sel: '#card-bill',
       t: '고정비 항목', d: '고정비를 넣고 카테고리로 묶으면 합계가 자동으로 잡혀요.' }
   ],
   budget: [
+    { sel: '#bud-total-box',
+      t: '생활비 기준 총액', d: '월급날에서 정한 생활비 총액이 여기로 자동 연동돼요. 여기서 고쳐도 같이 바뀌어요.' },
     { sel: '#bud-rows .gset input',
       t: '예산 금액', d: '항목별 예산은 이 금액 칸에서 바로 고쳐요.' },
+    { sel: '#bud-alloc',
+      t: '미배정 잔액', d: '세부 항목 예산을 나누면 남은 돈은 ‘미배정 잔액’, 넘치면 ‘초과 금액’, 딱 맞으면 ‘총액과 일치’로 알려 줘요.' },
     { sel: '#card-quick',
       t: '빠른 입력', d: '누가 냈는지·공동/개인을 고르고 금액만 넣으면 끝!' },
     { sel: '#card-xlist',
-      t: '이번 달 지출', d: '필터로 골라 보고, 행을 왼쪽으로 밀면 삭제돼요.' }
+      t: '이번 달 지출', d: '필터로 골라 보고, 행을 왼쪽으로 밀면 삭제돼요.' },
+    { sel: '#card-liferule',
+      t: '생활비 남는 돈 · 모자란 돈', d: '한 달이 끝나고 남거나 모자란 생활비를 어디로 보낼지·메꿀지 미리 정해 두는 곳이에요.' }
   ],
   annual: [
     { sel: '#year-ctl:not([hidden])',
       t: '연도 넘기기', d: '‹ › 를 누르면 다른 해의 기록을 볼 수 있어요.' },
     { sel: '#card-trend',
       t: '월별 흐름', d: '달마다 지출·예산·월급이 어떻게 흘렀는지 한눈에 보여요.' },
+    { sel: '#card-ktrend',
+      t: '카테고리별 월별 추세', d: '항목별 지출이 달마다 늘었는지 줄었는지 보는 그래프예요. PC는 마우스 올리기, 폰은 막대 누르기로 그 달 금액을 확인해요.' },
     { sel: ['#annual-table input.bedit', '#card-ann-table'],
       t: '달별 목표 예산', d: '표에서 그 달 목표 예산을 바로 고칠 수 있어요.' }
   ],
