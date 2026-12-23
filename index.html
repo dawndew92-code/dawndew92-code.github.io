@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="description" content="월급날 기준으로 통장을 자동으로 쪼개고, 부부 공동생활비 예산과 연간 흐름·정산까지 한 파일에서 관리하는 가계부">
-<title>월급날 부부가계부 v3.0</title>
+<title>월급날 부부가계부 v3.1</title>
 <style>
 /* ===== 숫자 전용 서체 (Outfit Bold 700 고정, SIL Open Font License 1.1) —
    숫자·기호만 담은 서브셋. 가변 폰트가 아니라 굵기를 700에서 굳힌 정적 폰트라
@@ -498,6 +498,67 @@ select{appearance:none; -webkit-appearance:none; padding-right:26px;
 .bud-cell b{display:block; margin-top:5px; font-family:var(--num); font-size:18px; font-weight:800; letter-spacing:-.035em; white-space:nowrap}
 .bud-cell b.neg{color:var(--bad)}
 
+
+/* ===== v3.1 추가 ===== */
+/* 생활비 기준 총액 (월급날 생활비 통장과 연결) */
+.life-total{display:flex; align-items:center; justify-content:space-between; gap:8px 10px; flex-wrap:wrap;
+  margin:0 0 12px; padding:10px 12px; border:1px solid var(--accent-line); border-radius:12px; background:var(--accent-soft)}
+.life-total .lt-l{display:flex; flex-direction:column; gap:2px; min-width:0; flex:1 1 150px}
+.life-total .lt-t{font-size:11.5px; font-weight:750; color:var(--ink); letter-spacing:-.01em}
+.life-total .lt-src{font-size:10.5px; font-weight:600; color:var(--ink2); letter-spacing:-.01em; line-height:1.32}
+.life-total .lt-in{display:flex; align-items:center; gap:5px; flex:0 0 auto; font-size:12px; font-weight:750; color:var(--ink2); white-space:nowrap}
+.life-total .lt-in input{width:106px; padding:6px 8px; font-size:14px; font-weight:800; text-align:right; border-radius:9px; font-family:var(--num); background:var(--card)}
+.life-total .lt-in input::placeholder{font-size:12px; font-weight:600}
+/* 세부 항목 배정 현황 (미배정 잔액 / 초과 금액 / 총액과 일치) */
+.bud-alloc{margin-top:12px; padding:10px 12px; border-radius:12px; border:1px solid var(--line2); background:var(--paper2)}
+.bud-alloc .ba-top{display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap}
+.bud-alloc .ba-lb{font-size:11.5px; font-weight:750; color:var(--ink2); letter-spacing:-.01em}
+.bud-alloc .ba-v{font-family:var(--num); font-size:17px; font-weight:800; letter-spacing:-.03em; white-space:nowrap}
+.bud-alloc .ba-v.ok{color:var(--accent)}
+.bud-alloc .ba-v.over{color:var(--bad)}
+.bud-alloc .ba-v.exact{color:var(--good)}
+.bud-alloc .ba-bar{height:7px; border-radius:999px; background:var(--line); margin:8px 0 6px; overflow:hidden}
+.bud-alloc .ba-bar i{display:block; height:100%; width:0; border-radius:999px; background:var(--accent2); transition:width .25s ease}
+.bud-alloc .ba-bar i.over{background:var(--bad)}
+.bud-alloc .ba-bar i.exact{background:var(--good)}
+.bud-alloc .ba-sub{margin:0; font-size:11px; font-weight:600; color:var(--ink3); letter-spacing:-.01em; line-height:1.38}
+.bud-alloc .ba-sub b{color:var(--ink2)}
+/* 예산 항목 삭제 확인 줄 */
+.grow.confirming .gdel{background:var(--bad-soft); border-color:var(--bad-line); color:var(--bad)}
+.gconfirm{display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:8px 0 2px; padding:8px 10px; border-radius:10px;
+  background:var(--bad-soft); border:1px solid var(--bad-line); font-size:11.5px; font-weight:650; color:var(--ink2); letter-spacing:-.01em; line-height:1.35}
+.gconfirm .gc-t{flex:1 1 100%; min-width:0}
+.gconfirm .mini{min-height:32px; padding:0 12px; font-size:11.5px}
+/* 이번 달 지출 합계 — 공동 / 개인 분리 */
+.xf-sum .xfs-main{display:inline-block; white-space:nowrap}
+.xf-sum .xfs-own{display:inline-block; font-size:12.5px; font-weight:700; color:var(--ink2); letter-spacing:-.01em; white-space:nowrap}
+.xf-sum .xfs-own .num{font-size:13px; font-weight:800; color:var(--ink2)}
+/* 생활비 남는 돈 · 모자란 돈 처리 카드 */
+.life-rule .lr-now{margin:0 0 12px; font-size:13px; font-weight:700; color:var(--ink2); line-height:1.45; letter-spacing:-.01em}
+.life-rule .lr-now b{font-family:var(--num); font-size:16px; font-weight:800; color:var(--good); letter-spacing:-.03em}
+.life-rule .lr-now b.neg{color:var(--bad)}
+.life-rule .lr-cal{font-size:11.5px; font-weight:600; color:var(--ink3)}
+.life-rule .lr-sec{padding:12px 0; border-top:1px solid var(--line2)}
+.life-rule .lr-sec:last-child{padding-bottom:0}
+.life-rule .lr-q{display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px}
+.life-rule .lr-q b{font-size:12.5px; font-weight:750; letter-spacing:-.015em}
+.life-rule .lr-q span{font-size:11.5px; font-weight:700; color:var(--ink3); white-space:nowrap}
+.life-rule .lr-opts{display:flex; flex-wrap:wrap; gap:6px}
+.life-rule .lr-opt{font-size:11.5px; font-weight:750; padding:7px 11px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink2); letter-spacing:-.01em; white-space:nowrap; min-height:36px}
+.life-rule .lr-opt:hover{border-color:var(--accent-line); color:var(--accent)}
+.life-rule .lr-opt.on{background:var(--accent-soft); border-color:var(--accent-line); color:var(--accent)}
+.life-rule .lr-opt:active{transform:translateY(1px)}
+.life-rule .lr-memo{width:100%; margin-top:7px; font-size:12px}
+.life-rule .lr-res{margin:9px 0 0; font-size:12px; font-weight:650; color:var(--ink2); line-height:1.45; letter-spacing:-.01em}
+.life-rule .lr-res b{color:var(--ink); font-weight:800}
+.life-rule .lr-res.off{color:var(--ink3); font-weight:600}
+/* 연간 카테고리별 월별 추세 */
+svg.chart .kt-avg{stroke:var(--ink3); stroke-width:1.3; stroke-dasharray:4 4; opacity:.55}
+svg.chart text.kt-avglbl{text-anchor:end; font-size:9.5px; fill:var(--ink3); font-weight:700}
+svg.chart .hit{cursor:pointer}
+#kt-note b{color:var(--ink); font-weight:800}
+.tbl input.bedit.long{font-size:11px; letter-spacing:-.04em}
+
 /* ---- 빠른 입력 ---- */
 .chooser{display:flex; flex-wrap:wrap; gap:8px 12px; margin-bottom:7px}
 .ch-group{display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-width:0}
@@ -583,7 +644,7 @@ select{appearance:none; -webkit-appearance:none; padding-right:26px;
 .xfilter{font-size:11px; font-weight:750; padding:5px 10px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--ink2); letter-spacing:-.01em; white-space:nowrap}
 .xfilter:hover{border-color:var(--accent-line); color:var(--accent)}
 .xfilter.on{background:var(--accent-soft); border-color:var(--accent-line); color:var(--accent)}
-.xf-sum{flex:1 1 100%; display:block; margin:8px 0 0; font-size:15px; font-weight:700; color:var(--ink); letter-spacing:-.015em; line-height:1.35; text-align:left; white-space:nowrap}
+.xf-sum{flex:1 1 100%; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; margin:8px 0 0; font-size:15px; font-weight:750; color:var(--ink); letter-spacing:-.015em; line-height:1.35; text-align:left}
 .xf-sum .num{font-size:16.5px; font-weight:800; color:var(--ink); letter-spacing:-.02em}
 @media (min-width:1080px){
   .xlist{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:26px}
@@ -922,7 +983,7 @@ svg.donut .dlbl{font-family:ui-sans-serif,-apple-system,'Pretendard',sans-serif;
   .tbl{min-width:0; font-size:13px}
   .tbl th{font-size:11px; padding:0 2px 6px; letter-spacing:0}
   .tbl td{padding:6px 2px}
-  .tbl input.bedit{width:66px; padding:3px 3px; font-size:13.5px}
+  .tbl input.bedit{width:72px; padding:3px 3px; font-size:13.5px}
   .tbl .pay-pill{font-size:11px; padding:2px 5px}
   .tbl td:first-child{font-size:13.5px}
   .chart-inner{min-width:0}
@@ -1121,6 +1182,10 @@ body.help-on .help-btn{display:none}
   .btnrow .mini::after{content:''; position:absolute; left:0; right:0; top:50%; height:44px; transform:translateY(-50%)}
   .pal{position:relative}
   .pal::after{content:''; position:absolute; left:0; right:0; top:50%; height:44px; transform:translateY(-50%)}
+  /* v3.1: 생활비 남는 돈·모자란 돈 선택 버튼과 예산 삭제 확인 버튼 — 손가락으로 누르기 쉽게 44px */
+  .life-rule .lr-opt{min-height:44px; padding:0 13px}
+  .gconfirm .mini{min-height:44px; padding:0 14px}
+  .life-rule .lr-memo{min-height:44px}
 }
 /* 360px 이하 초소형 폭에서는 고정비 행이 두 줄(항목·금액·× / 카테고리)로 접혀
    × 바로 아래에 카테고리 선택칸이 바짝 붙는다 — 아래 확장을 줄여 선택칸을 가리지 않는다. */
@@ -1172,7 +1237,7 @@ body.help-on .help-btn{display:none}
       <div class="side-paid num" id="side-paid">이체 0/0</div>
     </div>
 
-    <div class="side-foot">v3.0 · 이 브라우저에만 저장</div>
+    <div class="side-foot">v3.1 · 이 브라우저에만 저장</div>
   </aside>
 
   <div class="main">
@@ -1302,14 +1367,18 @@ body.help-on .help-btn{display:none}
             <div class="card folder">
               <h2 class="sec"><span class="sec-t">공동생활비 예산</span><em id="bud-period">12/25~1/24</em></h2>
   <div class="card-body">
+              <div class="life-total" id="bud-total-box">
+                <div class="lt-l"><span class="lt-t">생활비 기준 총액</span><span class="lt-src" id="bud-total-src">월급날 탭 생활비 통장과 이어져요</span></div>
+                <label class="lt-in"><input class="num" type="tel" inputmode="numeric" id="bud-total-in" placeholder="0" autocomplete="off" oninput="moneyFormat(this)" onchange="setLifeTotal(this.value)" aria-label="생활비 기준 총액"> 원</label>
+              </div>
               <div id="bud-rows"></div>
               <p class="hint" id="bud-msg"></p>
               <div class="bud-sum">
-                <div class="bud-cell"><span>예산 합계</span><b class="num" id="bud-sum">0원</b></div>
+                <div class="bud-cell"><span>예산 총액</span><b class="num" id="bud-sum">0원</b></div>
                 <div class="bud-cell"><span>공동으로 쓴 돈</span><b class="num" id="bud-used">0원</b></div>
                 <div class="bud-cell"><span>남은 돈</span><b class="num" id="bud-left">0원</b></div>
               </div>
-              <p class="hint">예산을 고치면 <b>생활비 예산 자동</b> 통장의 이체액과 <b>연간</b> 표의 이 달 목표도 같이 바뀝니다. 개인 지출은 예산에서 빼지 않아요.</p>
+              <p class="hint">위 <b>생활비 기준 총액</b>은 월급날 탭의 생활비 통장 금액과 자동으로 이어져요. 세부 항목 예산을 넣거나 고치면 <b>미배정 잔액</b>이 바로 다시 계산되고, 개인 지출은 예산에서 빼지 않아요.</p>
             </div>
 </div>
           </div>
@@ -1389,6 +1458,11 @@ body.help-on .help-btn{display:none}
           </div>
         </div>
 
+        <div class="card folder" id="card-liferule">
+          <h2 class="sec"><span class="sec-t">생활비 남는 돈 · 모자란 돈</span><em>이번 달 결과</em></h2>
+  <div class="card-body life-rule" id="life-rule"></div>
+</div>
+
       </section>
 
       <!-- ============ 3. 연간 ============ -->
@@ -1426,6 +1500,18 @@ body.help-on .help-btn{display:none}
 </div>
           </div>
         </div>
+
+        <div class="card folder" id="card-ktrend">
+          <h2 class="sec"><span class="sec-t">카테고리별 월별 추세</span><em>공동지출 기준</em></h2>
+  <div class="card-body">
+          <div class="xfilters" id="kt-chips"></div>
+          <div class="chart-box">
+            <div class="chart-wrap"><div class="chart-inner" id="kt-chart"></div></div>
+          </div>
+          <p class="hint" id="kt-note"></p>
+          <p class="hint">카테고리를 눌러 바꾸고, 막대를 누르면 그 달 금액을 알려 줘요.</p>
+  </div>
+</div>
 
         <div class="card folder" id="card-ann-table">
           <h2 class="sec"><span class="sec-t">월별 예산 · 지출 · 이체</span><em>1월~12월</em></h2>
@@ -1551,10 +1637,10 @@ body.help-on .help-btn{display:none}
 </div>
 
             <div class="card folder">
-              <h2 class="sec"><span class="sec-t">이 파일에 대해</span><em>v3.0</em></h2>
+              <h2 class="sec"><span class="sec-t">이 파일에 대해</span><em>v3.1</em></h2>
   <div class="card-body">
               <p class="note">
-                월급날 부부가계부 v3.0 · 파일 하나로 된 가계부<br>
+                월급날 부부가계부 v3.1 · 파일 하나로 된 가계부<br>
                 설치·회원가입이 필요 없고, 인터넷이 없어도 열려요. 입력한 내용은 이 기기의 브라우저에만 저장되며 어디로도 보내지 않아요.<br>
                 숫자 서체 Outfit(© The Outfit Project Authors)은 SIL Open Font License 1.1에 따라 숫자·기호만 파일 안에 넣어 함께 배포합니다.<br>
                 이 앱은 가계 관리를 돕는 도구이며 금융·투자·세무 조언이 아닙니다. 대출·보험·세금 결정은 전문가와 상의하세요.<br>
@@ -1610,10 +1696,12 @@ body.help-on .help-btn{display:none}
 
 <script>
 /* =========================================================
-   월급날 부부가계부 v3.0
+   월급날 부부가계부 v3.1
    - 단일 HTML · 서버 없음 · localStorage 저장 · 외부 요청 0건
    - 월급일 기준 기간 · 통장 자동 배분 · 공동생활비 예산 · 부부 정산
    - v3.0: PC 사이드바 + 모바일 탭바, 컬러 테마 5종, SVG 그래프, 연간(1~12월) 뷰
+   - v3.1: 항목 추가 오류 수정 · 공동/개인 합계 분리 · 생활비 총액 연동·미배정 잔액
+           · 카테고리별 월별 추세 그래프 · 남는 돈/모자란 돈 처리 설정
    - 데이터 키는 v2와 같아(payday-couple-ledger-v1) 기존 기록이 그대로 열립니다.
    ========================================================= */
 
@@ -1743,6 +1831,10 @@ var ACC_ADDING = false;     /* 통장 그리드 타일의 통장 추가 폼 펼�
 var ACC_DRAFT = { name: '', mode: 'fixed', value: '', bank: '' };
 var BUDGET_ADDING = false;  /* 예산 항목 추가 입력 폼 펼침 */
 var BUDGET_DRAFT = { name: '', amount: '' };
+var BUDGET_COMP = false;      /* 예산 항목 이름 칸이 한글 조합(IME) 중인지 */
+var BDEL = null;              /* 삭제 확인을 기다리는 예산 항목 id */
+var KIND_TREND = 'all';       /* 연간 카테고리별 추세에서 고른 항목 ('all' 또는 예산 항목 id) */
+var KT_PICK = -1;             /* 추세 그래프에서 눌러서 고른 달 (0~11, -1 이면 이번 달) */
 var X_FILTER = 'all';      /* 이번 달 지출 목록의 카테고리 필터 ('all' 또는 예산 항목 id) */
 var CONFIRM = null;         /* 확인 대기 중인 동작 */
 var BCONFIRM = false;       /* 예시 배너 확인 */
@@ -2006,6 +2098,7 @@ function normalize(v){
         var pid = s.budgetItems[pi].id;
         snap[pid] = Math.max(0, num(pv[pid]));
       }
+      if (pv.__base !== undefined && pv.__base !== null) snap.__base = Math.max(0, num(pv.__base));
       s.plan[pk] = snap;
     }
   }
@@ -2033,6 +2126,15 @@ function normalize(v){
   }
   s.ratio = Math.max(0, Math.min(100, (v && v.ratio !== undefined && v.ratio !== null) ? num(v.ratio) : 50));
   s.checks = (v && v.checks && typeof v.checks === 'object' && !(v.checks instanceof Array)) ? v.checks : {};
+  /* v3.1: 생활비 통장 연결 · 남는 돈/모자란 돈 처리 설정 (없던 v3 데이터는 빈 값으로 안전하게) */
+  s.lifeAccountId = (v && typeof v.lifeAccountId === 'string') ? v.lifeAccountId.slice(0, 40) : '';
+  var lr = (v && v.lifeRule && typeof v.lifeRule === 'object') ? v.lifeRule : {};
+  s.lifeRule = {
+    surplus: (lr.surplus === 'save' || lr.surplus === 'carry' || lr.surplus === 'memo') ? lr.surplus : '',
+    surplusMemo: String(lr.surplusMemo || '').slice(0, 40),
+    short: (lr.short === 'emg' || lr.short === 'own' || lr.short === 'next' || lr.short === 'memo') ? lr.short : '',
+    shortMemo: String(lr.shortMemo || '').slice(0, 40)
+  };
   return s;
 }
 
@@ -2054,7 +2156,9 @@ function emptyState(){
     plan: {},
     expenses: [],
     ratio: 50,
-    checks: {}
+    checks: {},
+    lifeAccountId: '',
+    lifeRule: { surplus: '', surplusMemo: '', short: '', shortMemo: '' }
   };
 }
 
@@ -2160,7 +2264,9 @@ function demoState(){
     plan: {},
     expenses: demoExpenses(period, payday),
     ratio: 50,
-    checks: {}
+    checks: {},
+    lifeAccountId: '',
+    lifeRule: { surplus: '', surplusMemo: '', short: '', shortMemo: '' }
   };
   var hist = demoHistory(period, payday);
   st.expenses = hist.expenses.concat(st.expenses);
@@ -2200,10 +2306,16 @@ function budgetSum(){
   return t;
 }
 /* 지금 설정을 선택한 달의 계획(스냅샷)으로 저장 */
-function snapshotSelectedPlan(){
+function snapshotSelectedPlan(baseOverride){
   if (!STATE.plan) STATE.plan = {};
   var snap = {}, items = budgetItems();
   for (var i = 0; i < items.length; i++) snap[items[i].id] = num(STATE.budgets[items[i].id]);
+  var prev = STATE.plan[SELECTED];
+  if (prev && typeof prev === 'object' && prev.__base !== undefined && prev.__base !== null) snap.__base = Math.max(0, num(prev.__base));
+  if (baseOverride !== undefined && baseOverride !== null) {
+    if (num(baseOverride) > 0) snap.__base = Math.max(0, num(baseOverride));
+    else delete snap.__base;
+  }
   STATE.plan[SELECTED] = snap;
 }
 /* 달마다의 예산: 저장된 그 달 계획이 있으면 그것, 없으면 지금 설정 (항목 id별 금액 맵) */
@@ -2221,6 +2333,324 @@ function budgetTotalFor(key){
   var b = budgetsFor(key), t = 0;
   for (var k in b) t += num(b[k]);
   return t;
+}
+
+/* ---------- v3.1: 생활비 기준 총액 ↔ 월급날 생활비 통장 ---------- */
+function lifeAccount(){
+  var accs = STATE.accounts, i;
+  if (STATE.lifeAccountId) for (i = 0; i < accs.length; i++) if (accs[i].id === STATE.lifeAccountId) return accs[i];
+  for (i = 0; i < accs.length; i++) if (accs[i].id === 'a-life') return accs[i];
+  for (i = 0; i < accs.length; i++) if (String(accs[i].name || '').indexOf('생활비') >= 0) return accs[i];
+  for (i = 0; i < accs.length; i++) if (accs[i].mode === 'budget') return accs[i];
+  return null;
+}
+/* 생활비 통장 금액을 직접 정했으면(정액·비율 등) 그 금액이 예산 기준 총액이 된다.
+   ‘예산 자동’이면 세부 항목 합계가 곧 총액이므로 0을 돌려준다(전과 같은 동작). */
+function lifeTotalBase(){
+  var a = lifeAccount();
+  if (!a || a.mode === 'budget') return 0;
+  return Math.max(0, accountAmount(a, num(STATE.profile.salary)));
+}
+/* 이 달의 예산 기준 총액: 달별로 따로 고친 값(__base) → 생활비 통장 금액 → 세부 항목 합계 */
+function budgetBaseFor(key){
+  var p = STATE.plan ? STATE.plan[key] : null;
+  if (p && typeof p === 'object' && !(p instanceof Array) && p.__base !== undefined && p.__base !== null) return Math.max(0, num(p.__base));
+  var lt = lifeTotalBase();
+  if (lt > 0) return lt;
+  return budgetTotalFor(key);
+}
+function currentBudgetBase(){
+  var lt = lifeTotalBase();
+  if (lt > 0) return lt;
+  return budgetSum();
+}
+function budgetBaseSource(){
+  var a = lifeAccount();
+  var p = STATE.plan ? STATE.plan[SELECTED] : null;
+  if (p && typeof p === 'object' && p.__base !== undefined && p.__base !== null) return '연간 표에서 이 달만 따로 정한 목표 예산이에요. 이 칸을 고치면 월급날 생활비 통장과 다시 이어져요.';
+  if (!a) return '월급날 탭에 생활비 통장이 없어요. 여기에 총액을 넣으면 생활비 통장을 만들어 이어 드려요.';
+  if (a.mode === 'budget') return '‘' + a.name + '’이 예산 자동이라 세부 항목 합계가 총액이에요. 금액을 직접 정하려면 이 칸을 고치세요.';
+  return '월급날 탭 ‘' + a.name + '’ 금액이 그대로 와요. 저기서 고쳐도 같이 바뀌어요.';
+}
+/* 공동생활비 카드의 ‘생활비 기준 총액’을 고치면 월급날 생활비 통장 금액도 같이 바뀐다 */
+function setLifeTotal(v){
+  blurActive();
+  var total = Math.max(0, Math.min(100000000, num(v)));
+  var a = lifeAccount(), note = '';
+  if (total <= 0) {
+    /* 총액을 비우면 ‘예산 자동’(세부 항목 합계)으로 돌아간다 */
+    if (a) { a.mode = 'budget'; a.value = 0; }
+    if (STATE.plan && STATE.plan[SELECTED]) delete STATE.plan[SELECTED].__base;
+    snapshotSelectedPlan();
+    note = a ? '총액을 비웠어요. ‘' + a.name + '’이 예산 자동으로 바뀌어 세부 항목 합계가 총액이 돼요.'
+             : '생활비 총액이 0원이에요. 세부 항목 합계가 예산이 돼요.';
+    save(); renderAll(); msg('bud-msg', note);
+    return;
+  }
+  if (!a) {
+    if (STATE.accounts.length >= 8) { msg('bud-msg', '통장은 8개까지 만들 수 있어요. 월급날 탭에서 통장 하나를 비우거나 이름을 바꿔 주세요.'); return; }
+    a = { id: uid('a'), name: '생활비 통장', mode: 'fixed', value: total, bank: '' };
+    STATE.accounts.push(a);
+    STATE.lifeAccountId = a.id;
+    if (STATE.plan && STATE.plan[SELECTED]) delete STATE.plan[SELECTED].__base;
+    snapshotSelectedPlan();
+    save(); renderAll();
+    msg('bud-msg', '생활비 통장을 만들고 총액 ' + won(total) + '을 연결했어요. 월급날 탭에서 금액을 바꿔도 자동으로 따라와요.');
+    return;
+  }
+  a.mode = 'fixed'; a.value = total;
+  STATE.lifeAccountId = a.id;
+  if (STATE.plan && STATE.plan[SELECTED]) delete STATE.plan[SELECTED].__base;
+  snapshotSelectedPlan();
+  save(); renderAll();
+  msg('bud-msg', '생활비 기준 총액을 ' + won(total) + '으로 정했어요. 월급날 탭 ‘' + a.name + '’ 금액도 같이 바뀌어요.');
+}
+/* 기준 총액에서 세부 항목 예산 합계를 뺀 미배정 잔액 — 총액/초과/일치를 한눈에 */
+function allocHtml(base, itemsSum){
+  var d = base - itemsSum;
+  var pct = base > 0 ? Math.min(100, Math.max(0, Math.round(itemsSum / base * 100))) : 0;
+  var cls, lbl, val, sub;
+  if (base <= 0 && itemsSum <= 0) {
+    cls = 'exact'; lbl = '미배정 잔액'; val = '0원';
+    sub = '위 <b>생활비 기준 총액</b>을 정하면 총액에서 세부 항목 예산을 뺀 잔액이 여기에 바로 표시돼요.';
+  } else if (d > 0) {
+    cls = 'ok'; lbl = '미배정 잔액'; val = won(d);
+    sub = '기준 총액 ' + won(base) + ' 중 ' + won(itemsSum) + '을 세부 항목에 배정했어요. 남은 ' + won(d) + '은 아직 어느 항목에도 넣지 않은 돈이에요.';
+  } else if (d < 0) {
+    cls = 'over'; lbl = '초과 금액'; val = '−' + won(-d);
+    sub = '세부 항목 예산 합계가 기준 총액보다 ' + won(-d) + ' 많아요. 항목 예산을 줄이거나 기준 총액을 늘려 주세요.';
+  } else {
+    cls = 'exact'; lbl = '총액과 일치'; val = '✓';
+    sub = '세부 항목 예산 합계가 기준 총액 ' + won(base) + '과 딱 맞아요. 배정하지 않은 돈이 없어요.';
+  }
+  var h = '<div class="ba-top"><span class="ba-lb">' + lbl + '</span><b class="ba-v ' + cls + ' num">' + val + '</b></div>' +
+    '<div class="ba-bar"><i class="' + (cls === 'over' ? 'over' : (cls === 'exact' ? 'exact' : '')) + '" style="width:' + pct + '%"></i></div>' +
+    '<p class="ba-sub">' + sub + '</p>';
+  return h;
+}
+/* 예산 칸에 입력하는 동안에도 미배정 잔액을 바로 다시 계산해 보여 준다 */
+function previewBudgetBudget(kind, v){
+  if (!budgetItemOf(kind)) return;
+  var items = budgetItems(), sum = 0;
+  for (var i = 0; i < items.length; i++) {
+    var id = items[i].id;
+    sum += (id === kind) ? Math.max(0, Math.min(100000000, num(v))) : num(STATE.budgets[id]);
+  }
+  var box = el('bud-alloc');
+  if (box) box.innerHTML = allocHtml(budgetBaseFor(SELECTED), sum);
+}
+
+/* ---------------- 생활비 남는 돈 · 모자란 돈 처리 (v3.1) ---------------- */
+var LIFE_SURPLUS_OPTS = [
+  { v: 'save',  label: '저축·비상금 통장으로', say: '저축·비상금 통장으로 보내요' },
+  { v: 'carry', label: '다음 달로 이월',      say: '다음 달 예산으로 넘겨요' },
+  { v: 'memo',  label: '직접 메모',           say: '' }
+];
+var LIFE_SHORT_OPTS = [
+  { v: 'emg',  label: '비상금에서 메꾸기',   say: '비상금 통장에서 메꿔요' },
+  { v: 'own',  label: '개인 용돈·정산으로',  say: '개인 용돈·정산으로 메꿔요' },
+  { v: 'next', label: '다음 달 예산에서 차감', say: '다음 달 예산에서 빼요' },
+  { v: 'memo', label: '직접 메모',            say: '' }
+];
+function lifeRuleSay(list, v){
+  for (var i = 0; i < list.length; i++) if (list[i].v === v) return list[i].say;
+  return '';
+}
+function setLifeRule(field, v){
+  if (!STATE.lifeRule) STATE.lifeRule = { surplus: '', surplusMemo: '', short: '', shortMemo: '' };
+  var R = STATE.lifeRule;
+  if (field === 'surplus') R.surplus = (v === 'save' || v === 'carry' || v === 'memo') ? v : '';
+  else if (field === 'short') R.short = (v === 'emg' || v === 'own' || v === 'next' || v === 'memo') ? v : '';
+  else if (field === 'surplusMemo') R.surplusMemo = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  else if (field === 'shortMemo') R.shortMemo = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  save(); renderLifeRule();
+  if ((field === 'surplus' && R.surplus === 'memo') || (field === 'short' && R.short === 'memo')) {
+    var inp = el(field === 'surplus' ? 'lr-surplus-memo' : 'lr-short-memo');
+    if (inp && inp.focus) { try { inp.focus(); } catch (e) {} }
+  }
+}
+function lifeRuleResult(kind, R, active, left){
+  var say, memo, opts;
+  if (kind === 'surplus') {
+    opts = LIFE_SURPLUS_OPTS; say = lifeRuleSay(LIFE_SURPLUS_OPTS, R.surplus); memo = R.surplusMemo;
+    if (!R.surplus) return '남는 돈이 생기면 어떻게 할지 골라 보세요.';
+    if (R.surplus === 'memo') {
+      if (!memo) return (active ? '남은 <b>' + won(left) + '</b>을 어떻게 할지 메모를 적어 두세요.' : '남는 돈이 생기면 메모를 적어 두세요.');
+      return (active ? '남은 <b>' + won(left) + '</b>은 메모대로 처리해요: “' + esc(memo) + '”' : '남는 돈이 생기면 메모대로 처리해요: “' + esc(memo) + '”');
+    }
+    return (active ? '남은 <b>' + won(left) + '</b>을 ' : '남는 돈이 생기면 ') + say + '.';
+  }
+  opts = LIFE_SHORT_OPTS; say = lifeRuleSay(LIFE_SHORT_OPTS, R.short); memo = R.shortMemo;
+  if (!R.short) return '모자란 돈이 생기면 어떻게 할지 골라 보세요.';
+  var short = active && left < 0;
+  if (R.short === 'memo') {
+    if (!memo) return (short ? '모자란 <b>' + won(-left) + '</b>을 어떻게 할지 메모를 적어 두세요.' : '모자라면 메모를 적어 두세요.');
+    return (short ? '모자란 <b>' + won(-left) + '</b>은 메모대로 처리해요: “' + esc(memo) + '”' : '모자라면 메모대로 처리해요: “' + esc(memo) + '”');
+  }
+  return (short ? '모자란 <b>' + won(-left) + '</b>을 ' : '모자라면 ') + say + '.';
+}
+function renderLifeRule(){
+  var box = el('life-rule');
+  if (!box) return;
+  var base = budgetBaseFor(SELECTED), used = spentJoint(SELECTED), left = base - used;
+  var R = STATE.lifeRule || { surplus: '', surplusMemo: '', short: '', shortMemo: '' };
+  var shortNow = (left < 0), hasBase = (base > 0);
+  var h = '';
+  h += '<p class="lr-now">' + periodTitle(SELECTED) + ' 생활비는 ';
+  if (!hasBase && used <= 0) h += '아직 예산이 없어요.';
+  else if (left >= 0) h += '<b>' + won(left) + '</b> 남았어요 <span class="lr-cal">(예산 ' + won(base) + ' − 지출 ' + won(used) + ')</span>';
+  else h += '<b class="neg">' + won(-left) + '</b> 모자라요 <span class="lr-cal">(예산 ' + won(base) + ' − 지출 ' + won(used) + ')</span>';
+  h += '</p>';
+
+  h += '<div class="lr-sec"><div class="lr-q"><b>남는 돈은 어떻게 할까요?</b><span>' + (hasBase && left >= 0 ? won(left) + ' 남음' : '남는 달에 적용') + '</span></div>';
+  h += '<div class="lr-opts" role="radiogroup" aria-label="남는 돈 처리">';
+  for (var i = 0; i < LIFE_SURPLUS_OPTS.length; i++) {
+    var o = LIFE_SURPLUS_OPTS[i], on = (R.surplus === o.v);
+    h += '<button type="button" class="lr-opt' + (on ? ' on' : '') + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '" data-rule="' + o.v + '" onclick="setLifeRule(\'surplus\',\'' + o.v + '\')">' + esc(o.label) + '</button>';
+  }
+  h += '</div>';
+  if (R.surplus === 'memo') {
+    h += '<input class="lr-memo" type="text" lang="ko" id="lr-surplus-memo" maxlength="40" placeholder="예: 여행 적금에 넣기" autocomplete="off" value="' + esc(R.surplusMemo) + '" onchange="setLifeRule(\'surplusMemo\',this.value)">';
+  }
+  h += '<p class="lr-res' + (R.surplus ? '' : ' off') + '" id="lr-surplus-res">' + lifeRuleResult('surplus', R, hasBase && left >= 0, left) + '</p>';
+  h += '</div>';
+
+  h += '<div class="lr-sec"><div class="lr-q"><b>모자란 돈은 어떻게 할까요?</b><span>' + (hasBase && shortNow ? won(-left) + ' 모자람' : '모자란 달에 적용') + '</span></div>';
+  h += '<div class="lr-opts" role="radiogroup" aria-label="모자란 돈 처리">';
+  for (var j = 0; j < LIFE_SHORT_OPTS.length; j++) {
+    var o2 = LIFE_SHORT_OPTS[j], on2 = (R.short === o2.v);
+    h += '<button type="button" class="lr-opt' + (on2 ? ' on' : '') + '" role="radio" aria-checked="' + (on2 ? 'true' : 'false') + '" data-rule="' + o2.v + '" onclick="setLifeRule(\'short\',\'' + o2.v + '\')">' + esc(o2.label) + '</button>';
+  }
+  h += '</div>';
+  if (R.short === 'memo') {
+    h += '<input class="lr-memo" type="text" lang="ko" id="lr-short-memo" maxlength="40" placeholder="예: 연말 보너스에서 빼기" autocomplete="off" value="' + esc(R.shortMemo) + '" onchange="setLifeRule(\'shortMemo\',this.value)">';
+  }
+  h += '<p class="lr-res' + (R.short ? '' : ' off') + '" id="lr-short-res">' + lifeRuleResult('short', R, hasBase, left) + '</p>';
+  h += '</div>';
+
+  box.innerHTML = h;
+}
+
+/* ---------------- 연간: 카테고리별 월별 추세 (v3.1) ---------------- */
+var KT_TREND = [];          /* 지금 그려진 카테고리 추세 값 */
+function kindTrendIds(year){
+  var ids = [], items = budgetItems(), i;
+  for (i = 0; i < items.length; i++) ids.push(items[i].id);
+  var tot = yearSpentKind(year);
+  for (var k in tot) if (Object.prototype.hasOwnProperty.call(tot, k) && ids.indexOf(k) < 0 && num(tot[k]) > 0) ids.push(k);
+  return ids;
+}
+function kindTrendMonths(year, kind){
+  var out = [], cur = periodOf(todayISO(), STATE.profile.payday);
+  for (var m = 1; m <= 12; m++) {
+    var key = periodKeyOf(year, m);
+    var v = (kind === 'all') ? spentJoint(key) : num(byKindOf(key, true)[kind] || 0);
+    out.push({ key: key, month: m, value: v, now: key === cur, future: key > cur });
+  }
+  return out;
+}
+function kindTrendSVG(rows, kind, opts){
+  opts = opts || {};
+  var compact = !!opts.compact;
+  var W = compact ? 400 : 720, H = compact ? 206 : 250;
+  var padL = compact ? 32 : 46, padR = compact ? 10 : 16, padT = compact ? 16 : 18, padB = compact ? 22 : 26;
+  var innerW = W - padL - padR, innerH = H - padT - padB;
+  var i, n = rows.length, maxV = 0, cnt = 0, sum = 0;
+  for (i = 0; i < n; i++) {
+    if (rows[i].future) continue;
+    maxV = Math.max(maxV, rows[i].value);
+    if (rows[i].value > 0) { cnt += 1; sum += rows[i].value; }
+  }
+  var yMax = niceMax(maxV) || 10000;
+  var color = (kind === 'all') ? 'var(--accent)' : kindColor(kind);
+  var h = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc((kind === 'all') ? '전체' : kindLabel(kind)) + ' 월별 지출 추세">';
+  var g;
+  for (g = 0; g <= 4; g++) {
+    var gy = padT + innerH * g / 4;
+    h += '<line class="grid" x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '"/>';
+    h += '<text class="cnum axis-l" x="' + (padL - 7) + '" y="' + (gy + 3.5).toFixed(1) + '">' + shortNum(yMax * (4 - g) / 4) + '</text>';
+  }
+  var slot = innerW / n;
+  var bw = Math.min(26, slot * (compact ? 0.56 : 0.48));
+  for (i = 0; i < n; i++) {
+    var m = rows[i];
+    var cx = padL + slot * (i + 0.5);
+    if (m.now) {
+      h += '<rect x="' + (cx - slot / 2 + 1).toFixed(1) + '" y="' + padT + '" width="' + (slot - 2).toFixed(1) +
+        '" height="' + innerH + '" rx="8" fill="var(--accent-soft)" opacity=".55"/>';
+    }
+    if (!m.future && m.value > 0) {
+      var bh = Math.max(2, m.value / yMax * innerH);
+      h += '<rect class="cbar' + (m.now ? ' now' : '') + '" x="' + (cx - bw / 2).toFixed(1) + '" y="' + (padT + innerH - bh).toFixed(1) +
+        '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="4" style="fill:' + color + '"/>';
+    }
+    h += '<text class="mth' + (m.now ? ' now' : '') + '" x="' + cx.toFixed(1) + '" y="' + (H - (compact ? 7 : 10)) + '">' + m.month + '월</text>';
+  }
+  /* 월평균 점선 — 기록이 있는 달이 2개 이상일 때만 */
+  if (cnt >= 2) {
+    var avg = sum / cnt;
+    var ay = padT + innerH - Math.min(innerH, avg / yMax * innerH);
+    h += '<line class="kt-avg" x1="' + padL + '" y1="' + ay.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + ay.toFixed(1) + '"/>';
+    h += '<text class="kt-avglbl" x="' + (W - padR) + '" y="' + (ay - 4).toFixed(1) + '">월평균 ' + shortNum(avg) + '</text>';
+  }
+  for (i = 0; i < n; i++) {
+    h += '<rect class="hit" x="' + (padL + slot * i).toFixed(1) + '" y="' + padT + '" width="' + slot.toFixed(1) +
+      '" height="' + innerH + '" fill="none" pointer-events="all" onclick="kindTrendPick(' + i + ')" aria-label="' + rows[i].month + '월 보기"/>';
+  }
+  h += '</svg>';
+  return h;
+}
+function kindTrendNote(year, kind, pickIdx){
+  var rows = kindTrendMonths(year, kind);
+  var i, cur = -1, lastWith = -1, sum = 0, monthsWith = 0;
+  for (i = 0; i < rows.length; i++) {
+    if (rows[i].now) cur = i;
+    if (!rows[i].future && rows[i].value > 0) { lastWith = i; sum += rows[i].value; monthsWith += 1; }
+  }
+  var name = (kind === 'all') ? '전체' : kindLabel(kind);
+  if (monthsWith <= 0) return '아직 ' + year + '년 ' + esc(name) + ' 기록이 없어요. 공동생활비 탭에서 지출을 넣으면 막대가 채워져요.';
+  var idx = (pickIdx !== undefined && pickIdx !== null && pickIdx >= 0 && pickIdx < rows.length && !rows[pickIdx].future) ? pickIdx : (cur >= 0 ? cur : lastWith);
+  if (idx < 0) idx = lastWith;
+  var m = rows[idx];
+  var parts = [];
+  if (m.value <= 0) parts.push('이 달에는 기록이 없어요');
+  else if (idx === 0) parts.push('올해 첫 달이에요');
+  else {
+    var prev = rows[idx - 1].value;
+    if (prev > 0) {
+      var dd = m.value - prev;
+      if (dd > 0) parts.push('지난달보다 <b>' + won(dd) + ' 많아요</b>');
+      else if (dd < 0) parts.push('지난달보다 <b>' + won(-dd) + ' 적어요</b>');
+      else parts.push('지난달과 같아요');
+    } else parts.push('지난달 기록 없음');
+  }
+  parts.push('올해 합계 <b>' + won(sum) + '</b> · 월평균 <b>' + won(Math.round(sum / monthsWith)) + '</b>');
+  return '<b>' + m.month + '월 · ' + esc(name) + ' ' + won(m.value) + '</b> — ' + parts.join(' · ');
+}
+function renderKindTrend(year){
+  var box = el('kt-chips');
+  if (!box) return;
+  var ids = kindTrendIds(year);
+  if (KIND_TREND !== 'all' && ids.indexOf(KIND_TREND) < 0) KIND_TREND = 'all';
+  var h = '<button type="button" class="xfilter' + (KIND_TREND === 'all' ? ' on' : '') + '" data-kind="all" onclick="setKindTrend(\'all\')">전체</button>';
+  for (var i = 0; i < ids.length; i++) {
+    h += '<button type="button" class="xfilter' + (KIND_TREND === ids[i] ? ' on' : '') + '" data-kind="' + esc(ids[i]) + '" onclick="setKindTrend(\'' + ids[i] + '\')">' + esc(kindLabel(ids[i])) + '</button>';
+  }
+  box.innerHTML = h;
+  KT_TREND = kindTrendMonths(year, KIND_TREND);
+  var ktCompact = false;
+  if (typeof window !== 'undefined' && window.innerWidth) ktCompact = window.innerWidth < 720;
+  setHTML('kt-chart', kindTrendSVG(KT_TREND, KIND_TREND, { compact: ktCompact }));
+  setHTML('kt-note', kindTrendNote(year, KIND_TREND, KT_PICK));
+}
+function setKindTrend(kind){
+  KIND_TREND = String(kind || 'all');
+  KT_PICK = -1;
+  renderKindTrend(YEAR || parseInt(SELECTED.slice(0, 4), 10));
+}
+function kindTrendPick(i){
+  KT_PICK = i;
+  setHTML('kt-note', kindTrendNote(YEAR || parseInt(SELECTED.slice(0, 4), 10), KIND_TREND, i));
 }
 
 function accountAmount(a, salary){
@@ -2324,7 +2754,7 @@ function yearMonths(year){
       key: key, month: m,
       spent: spentJoint(key),
       spentAll: spentAll(key),
-      budget: budgetTotalFor(key),
+      budget: budgetBaseFor(key),
       income: num(STATE.profile.salary),
       now: key === cur,
       future: key > cur
@@ -2603,7 +3033,7 @@ function renderSide(){
     var b = el('sn-' + TABS[i]);
     if (b) b.className = (TABS[i] === TAB ? 'on' : '');
   }
-  var bud = budgetSum(), left = bud - spentJoint(SELECTED);
+  var bud = budgetBaseFor(SELECTED), left = bud - spentJoint(SELECTED);
   var rem = el('side-remaining');
   if (rem) {
     rem.textContent = (bud > 0 || left !== 0) ? won(left) : '예산 미설정';
@@ -2678,7 +3108,7 @@ function renderPayday(){
   setHTML('hero-note', note);
 
   /* KPI */
-  var usedJ = spentJoint(SELECTED), bsum = budgetSum(), bleft = bsum - usedJ;
+  var usedJ = spentJoint(SELECTED), bsum = budgetBaseFor(SELECTED), bleft = bsum - usedJ;
   setHTML('kpi-spent', fmt(usedJ) + '<small>원</small>');
   var kl = el('kpi-left');
   if (kl) {
@@ -2757,6 +3187,8 @@ function accCardHtml(item, idx, a){
   else if (acc.mode === 'pct') meta = '월급 비율로 자동';
   else if (acc.mode === 'rest') meta = '남은 돈 전부';
   else meta = '매달 같은 금액';
+  var laCard = lifeAccount();
+  if (laCard && laCard.id === acc.id && acc.mode !== 'budget') meta += ' · 공동생활비 예산 총액 연동';
   var pct = a.salary > 0 ? Math.min(100, Math.max(0, item.pct)) : 0;
 
   var h = '';
@@ -2935,7 +3367,10 @@ function renderBudget(){
   var payday = STATE.profile.payday;
   setText('bud-period', periodRangeText(SELECTED, payday));
 
-  var items = budgetItems(), html = '', sum = budgetSum(), days = daysLeftOf(SELECTED, payday), i;
+  var items = budgetItems(), html = '', sum = budgetSum(), base = budgetBaseFor(SELECTED), days = daysLeftOf(SELECTED, payday), i;
+  setVal('bud-total-in', base > 0 ? fmt(base) : '');
+  setText('bud-total-src', budgetBaseSource());
+
   for (i = 0; i < items.length; i++) {
     var it = items[i], k = it.id;
     var bud = num(STATE.budgets[k]);
@@ -2944,9 +3379,9 @@ function renderBudget(){
     var pct = bud > 0 ? Math.round(u / bud * 100) : (u > 0 ? 100 : 0);
     var cls = pct > 100 ? 'over' : (pct >= 80 ? 'warn' : 'ok');
     var perDay = (left > 0 && days > 0) ? Math.round(left / days) : 0;
-    html += '<div class="grow" data-kind="' + esc(k) + '">';
+    html += '<div class="grow' + (BDEL === k ? ' confirming' : '') + '" data-kind="' + esc(k) + '">';
     html += '<div class="ghead"><b>' + esc(it.name) + '</b><span class="ghead-r"><span class="num">' + fmt(u) + ' / ' + fmt(bud) + '원</span>' +
-      (items.length > 1 ? '<button type="button" class="gdel" onclick="delBudgetItem(\'' + k + '\')" aria-label="' + esc(it.name) + ' 예산 항목 삭제" title="항목 삭제">×</button>' : '') +
+      (items.length > 1 ? '<button type="button" class="gdel" onclick="askDelBudgetItem(\'' + k + '\')" aria-label="' + esc(it.name) + ' 예산 항목 삭제" title="항목 삭제">×</button>' : '') +
       '</span></div>';
     html += '<div class="gbar"><i class="' + cls + '" style="width:' + Math.min(100, pct) + '%"></i></div>';
     html += '<div class="gfoot">';
@@ -2957,16 +3392,22 @@ function renderBudget(){
     } else {
       html += '<span class="left neg">' + won(-left) + ' 초과</span><span class="gsub">' + pct + '% 사용</span>';
     }
-    html += '<label class="gset">예산 <input class="num" type="tel" inputmode="numeric" value="' + (bud ? fmt(bud) : '') + '" oninput="moneyFormat(this)" onchange="setBudget(\'' + k + '\',this.value)"> 원</label>';
-    html += '</div></div>';
+    html += '<label class="gset">예산 <input class="num" type="tel" inputmode="numeric" value="' + (bud ? fmt(bud) : '') + '" oninput="moneyFormat(this);previewBudgetBudget(\'' + k + '\',this.value)" onchange="setBudget(\'' + k + '\',this.value)"> 원</label>';
+    html += '</div>';
+    if (BDEL === k) {
+      html += '<div class="gconfirm" id="bud-del"><span class="gc-t">‘' + esc(it.name) + '’' + josa(it.name, '을', '를') + ' 지울까요? 이 항목으로 넣은 지출 기록은 그대로 남아요.</span>' +
+        '<button type="button" class="mini danger" id="bud-del-ok" onclick="confirmDelBudgetItem()">지우기</button>' +
+        '<button type="button" class="mini" id="bud-del-cancel" onclick="cancelDelBudgetItem()">취소</button></div>';
+    }
+    html += '</div>';
   }
   /* 예산 목록 맨 아래: '+ 예산 항목 추가' 버튼 → 누르면 그 자리에 입력 폼 */
   html += '<div class="bud-add">';
   if (BUDGET_ADDING) {
     html += '<div class="bud-form" id="bud-add-form">' +
       '<div class="bf-2">' +
-      '<input type="text" lang="ko" id="bud-name" placeholder="항목 이름 (예: 반려동물)" autocomplete="off" maxlength="12" value="' + esc(BUDGET_DRAFT.name) + '" oninput="setBudgetDraft(\'name\',this.value)" onchange="setBudgetDraft(\'name\',this.value)">' +
-      '<input type="text" inputmode="numeric" id="bud-amount" placeholder="월 예산 금액" autocomplete="off" value="' + esc(BUDGET_DRAFT.amount) + '" oninput="moneyFormat(this);setBudgetDraft(\'amount\',this.value)" onchange="setBudgetDraft(\'amount\',this.value)">' +
+      '<input type="text" lang="ko" id="bud-name" placeholder="항목 이름 (예: 반려동물)" autocomplete="off" maxlength="12" enterkeyhint="done" value="' + esc(BUDGET_DRAFT.name) + '" oninput="setBudgetDraft(\'name\',this.value)" onchange="setBudgetDraft(\'name\',this.value)" oncompositionstart="budComp(true)" oncompositionend="budComp(false)" onkeydown="budItemKey(event)">' +
+      '<input type="text" inputmode="numeric" id="bud-amount" placeholder="월 예산 금액" autocomplete="off" enterkeyhint="done" value="' + esc(BUDGET_DRAFT.amount) + '" oninput="moneyFormat(this);setBudgetDraft(\'amount\',this.value)" onchange="setBudgetDraft(\'amount\',this.value)" onkeydown="budItemKey(event)">' +
       '</div>' +
       '<div class="bud-form-acts">' +
       '<button type="button" class="mini" id="bud-cancel" onclick="cancelBudgetAdd()">취소</button>' +
@@ -2976,12 +3417,14 @@ function renderBudget(){
     html += '<button type="button" class="bud-add-btn" id="bud-add-toggle" onclick="toggleBudgetAdd()" aria-expanded="false" aria-controls="bud-add-form">+ 예산 항목 추가</button>';
   }
   html += '</div>';
+  /* 세부 항목 배정 현황 — 기준 총액에서 세부 항목 예산을 뺀 미배정 잔액 */
+  html += '<div class="bud-alloc" id="bud-alloc">' + allocHtml(base, sum) + '</div>';
   setHTML('bud-rows', html);
 
-  setText('bud-sum', won(sum));
+  setText('bud-sum', won(base));
   var usedAll = spentJoint(SELECTED);
   setText('bud-used', won(usedAll));
-  var leftAll = sum - usedAll;
+  var leftAll = base - usedAll;
   var leftEl = el('bud-left');
   if (leftEl) {
     leftEl.textContent = won(leftAll);
@@ -3003,6 +3446,7 @@ function renderBudget(){
   renderQuickKinds();
   renderExpenseList();
   renderFormSegs();
+  renderLifeRule();
 }
 
 /* 빠른 입력 카테고리 드롭다운을 예산 항목에 맞춰 다시 그린다 */
@@ -3034,7 +3478,7 @@ function setExpenseFilter(kind){
   X_FILTER = kind;
   renderExpenseList();
 }
-function renderExpenseFilters(fsum){
+function renderExpenseFilters(fsum, fown){
   var box = el('x-filters');
   if (!box) return;
   var items = budgetItems(), i;
@@ -3044,7 +3488,9 @@ function renderExpenseFilters(fsum){
     var it = items[i];
     h += '<button type="button" class="xfilter' + (X_FILTER === it.id ? ' on' : '') + '" data-kind="' + esc(it.id) + '" onclick="setExpenseFilter(\'' + it.id + '\')">' + esc(it.name) + '</button>';
   }
-  h += '<span class="xf-sum">합계 <b class="num">' + fmt(fsum) + '</b>원</span>';
+  h += '<span class="xf-sum"><span class="xfs-main">공동 <b class="num">' + fmt(fsum) + '</b>원</span>';
+  if (num(fown) > 0) h += '<span class="xfs-own">개인 <b class="num">' + fmt(fown) + '</b>원 별도 (예산 미포함)</span>';
+  h += '</span>';
   box.innerHTML = h;
 }
 function renderExpenseList(){
@@ -3056,10 +3502,10 @@ function renderExpenseList(){
     for (i = 0; i < all.length; i++) if (all[i].kind === X_FILTER) list.push(all[i]);
   }
   setText('x-count', list.length + '건');
-  var html = '', fsum = 0;
+  var html = '', fsum = 0, fown = 0;
   for (i = 0; i < list.length; i++) {
     var x = list[i];
-    fsum += num(x.amount);
+    if (x.share === 'joint') fsum += num(x.amount); else fown += num(x.amount);
     var who = x.payer === 'partner' ? (STATE.profile.partner || '배우자') : '나';
     html += '<li class="xrow-wrap">';
     html += '<span class="xrow-bg">삭제</span>';
@@ -3073,7 +3519,7 @@ function renderExpenseList(){
     html += '</div></li>';
   }
   setHTML('x-list', html);
-  renderExpenseFilters(fsum);
+  renderExpenseFilters(fsum, fown);
   var em = el('x-empty');
   if (em) {
     em.style.display = list.length ? 'none' : 'block';
@@ -3136,7 +3582,7 @@ function renderAnnual(){
     else pill = '<span class="pay-pill">' + pn2 + '</span>';
     body += '<tr' + cls + '>' +
       '<td>' + m.month + '월' + (m.now ? ' <span class="pay-pill done only-pc">이번</span>' : '') + '</td>' +
-      '<td><input class="bedit num" type="text" inputmode="numeric" value="' + fmt(m.budget) + '" oninput="moneyFormat(this)" onchange="setMonthBudget(\'' + m.key + '\',this.value)" aria-label="' + m.month + '월 목표 예산"></td>' +
+      '<td><input class="bedit num' + (fmt(m.budget).length >= 9 ? ' long' : '') + '" type="text" inputmode="numeric" value="' + fmt(m.budget) + '" oninput="moneyFormat(this)" onchange="setMonthBudget(\'' + m.key + '\',this.value)" aria-label="' + m.month + '월 목표 예산"></td>' +
       '<td>' + (m.future ? '<span class="mut">—</span>' : fmt(m.spent)) + '</td>' +
       '<td class="' + (m.future ? '' : (diff < 0 ? 'neg' : (diff > 0 ? 'pos' : 'mut'))) + '">' +
         (m.future ? '<span class="mut">—</span>' : ((diff < 0 ? '-' : '') + fmt(Math.abs(diff)))) + '</td>' +
@@ -3151,6 +3597,8 @@ function renderAnnual(){
   setText('annual-msg', rowsWithData > 0
     ? '올해 기록 ' + rowsWithData + '달 · 개인 지출은 빼고 공동지출만 비교했어요.'
     : '아직 이 해에 기록이 없어요.');
+
+  renderKindTrend(year);
 }
 
 /* ---------------- 화면: 정산 ---------------- */
@@ -3382,10 +3830,12 @@ function goNow(){
 }
 function shiftPeriod(delta){
   SELECTED = shiftKey(SELECTED, delta);
+  KT_PICK = -1;
   renderAll();
 }
 function shiftYear(delta){
   YEAR = Math.max(2000, Math.min(2100, (YEAR || parseInt(SELECTED.slice(0, 4), 10)) + delta));
+  KT_PICK = -1;
   renderHeader();
   renderAnnual();
 }
@@ -3450,6 +3900,7 @@ function delAccount(id){
   for (var i = 0; i < STATE.accounts.length; i++) if (STATE.accounts[i].id !== id) next.push(STATE.accounts[i]);
   STATE.accounts = next;
   if (EDITING === id) EDITING = null;
+  if (STATE.lifeAccountId === id) STATE.lifeAccountId = '';
   save(); renderAll();
 }
 function toggleAccEdit(id){
@@ -3807,16 +4258,37 @@ function delExpense(id){
   save(); renderAll();
   if (removed) msg('q-msg', fmt(removed.amount) + '원 기록을 지웠어요.');
 }
+function budComp(on){ BUDGET_COMP = !!on; }
+/* 추가 폼의 값 읽기: 화면 칸(input.value)을 먼저 보고, 비어 있으면 저장해 둔 값으로 대신한다.
+   한글 입력(IME) 중에도 화면 값에는 지금까지 친 글자가 들어 있어 그대로 읽을 수 있다. */
+function budFieldValue(id, draftKey){
+  var e = el(id);
+  var dom = e ? String(e.value === undefined || e.value === null ? '' : e.value) : '';
+  var dr = String(BUDGET_DRAFT[draftKey] || '');
+  return String(dom || dr || '').replace(/\s+/g, ' ').trim();
+}
+function budItemKey(e){
+  if (!e) return;
+  if (e.isComposing || e.keyCode === 229 || BUDGET_COMP) return;   /* 한글 조합 중의 Enter 는 글자를 확정하는 키라 무시 */
+  if (e.key === 'Enter' || e.keyCode === 13) {
+    if (e.preventDefault) e.preventDefault();
+    addBudgetItem();
+  } else if (e.key === 'Escape' || e.keyCode === 27) {
+    cancelBudgetAdd();
+  }
+}
 function setBudgetDraft(field, v){
-  if (field === 'name') BUDGET_DRAFT.name = String(v || '').slice(0, 12);
-  else if (field === 'amount') BUDGET_DRAFT.amount = String(v || '').slice(0, 12);
-  var e = el(field === 'name' ? 'bud-name' : 'bud-amount');
-  var nv = field === 'name' ? BUDGET_DRAFT.name : BUDGET_DRAFT.amount;
-  if (e && e.value !== nv) e.value = nv;
+  /* 화면 칸이 기준이다 — 여기서는 다시 그릴 때 쓸 값만 기억해 둔다.
+     입력칸의 값을 다시 쓰지 않아야 한글 조합(IME)이 끊기지 않는다. */
+  var s = String(v === null || v === undefined ? '' : v);
+  if (field === 'name') BUDGET_DRAFT.name = s.slice(0, 12);
+  else if (field === 'amount') BUDGET_DRAFT.amount = s.slice(0, 12);
 }
 function toggleBudgetAdd(){
   BUDGET_ADDING = !BUDGET_ADDING;
   BUDGET_DRAFT = { name: '', amount: '' };
+  BUDGET_COMP = false;
+  BDEL = null;
   msg('bud-msg', '');
   renderBudget();
   if (BUDGET_ADDING) { var n = el('bud-name'); if (n && n.focus) n.focus(); }
@@ -3824,28 +4296,59 @@ function toggleBudgetAdd(){
 function cancelBudgetAdd(){
   BUDGET_ADDING = false;
   BUDGET_DRAFT = { name: '', amount: '' };
+  BUDGET_COMP = false;
   msg('bud-msg', '');
   renderBudget();
 }
 function addBudgetItem(){
   var nEl = el('bud-name'), aEl = el('bud-amount');
-  var rawName = (nEl && String(nEl.value || '').trim()) ? nEl.value : BUDGET_DRAFT.name;
-  var name = String(rawName || '').replace(/\s+/g, ' ').trim().slice(0, 12);
-  var rawAmt = (aEl && String(aEl.value || '').trim()) ? aEl.value : BUDGET_DRAFT.amount;
-  if (!name) { msg('bud-msg', '항목 이름을 넣어 주세요.'); if (nEl && nEl.focus) nEl.focus(); return; }
-  if (String(rawAmt || '').trim() === '') { msg('bud-msg', '월 예산 금액을 넣어 주세요.'); if (aEl && aEl.focus) aEl.focus(); return; }
+  var name = budFieldValue('bud-name', 'name');
+  var rawAmt = budFieldValue('bud-amount', 'amount');
+  if (!name) {
+    msg('bud-msg', '항목 이름을 넣어 주세요. (예: 반려동물)');
+    if (nEl) { try { nEl.focus(); } catch (e) {} }
+    return;
+  }
+  var flat = name.replace(/\s+/g, '');
+  for (var d = 0; d < STATE.budgetItems.length; d++) {
+    if (String(STATE.budgetItems[d].name || '').replace(/\s+/g, '') === flat) {
+      msg('bud-msg', '‘' + name + '’ 항목은 이미 있어요. 다른 이름을 넣어 주세요.');
+      if (nEl) { try { nEl.focus(); } catch (e) {} }
+      return;
+    }
+  }
+  if (rawAmt === '') {
+    msg('bud-msg', '월 예산 금액을 넣어 주세요.');
+    if (aEl) { try { aEl.focus(); } catch (e) {} }
+    return;
+  }
   var amount = Math.max(0, Math.min(100000000, num(rawAmt)));
   var id = uid('bk');
   while (budgetItemOf(id)) id = uid('bk');
-  STATE.budgetItems.push({ id: id, name: name });
+  STATE.budgetItems.push({ id: id, name: name.slice(0, 12) });
   STATE.budgets[id] = amount;
   snapshotSelectedPlan();
   BUDGET_DRAFT = { name: '', amount: '' };
   BUDGET_ADDING = false;
+  BUDGET_COMP = false;
   if (nEl) nEl.value = '';
   if (aEl) aEl.value = '';
-  msg('bud-msg', '');
   save(); renderAll();
+  msg('bud-msg', '‘' + name + '’ 항목을 추가했어요. 월 예산 ' + won(amount) + '으로 배정했어요.');
+}
+function askDelBudgetItem(id){
+  if (!budgetItemOf(id)) return;
+  if (budgetItems().length <= 1) { msg('bud-msg', '예산 항목은 최소 1개는 남겨 두세요.'); return; }
+  BDEL = id;
+  msg('bud-msg', '');
+  renderBudget();
+}
+function cancelDelBudgetItem(){ BDEL = null; renderBudget(); }
+function confirmDelBudgetItem(){
+  if (!BDEL) return;
+  var id = BDEL;
+  BDEL = null;
+  delBudgetItem(id);
 }
 function delBudgetItem(id){
   var items = budgetItems(), idx = -1, i;
@@ -3860,8 +4363,10 @@ function delBudgetItem(id){
   if (STATE.plan) {
     for (var pk in STATE.plan) if (STATE.plan[pk] && typeof STATE.plan[pk] === 'object') delete STATE.plan[pk][removed.id];
   }
-  msg('bud-msg', '');
+  if (X_FILTER === removed.id) X_FILTER = 'all';
+  BDEL = null;
   save(); renderAll();
+  msg('bud-msg', '‘' + removed.name + '’ 예산 항목을 지웠어요. 지출 기록은 그대로 남아 있어요.');
 }
 function setBudget(kind, v){
   blurActive();
@@ -3900,6 +4405,7 @@ function setMonthBudget(key, v){
     }
   }
   if (!STATE.plan) STATE.plan = {};
+  snap.__base = Math.max(0, total);
   STATE.plan[key] = snap;
   if (key === SELECTED) {
     var nb = {};
@@ -3971,7 +4477,9 @@ function exportJSON(){
     plan: STATE.plan,
     expenses: STATE.expenses,
     ratio: STATE.ratio,
-    checks: STATE.checks
+    checks: STATE.checks,
+    lifeAccountId: STATE.lifeAccountId || '',
+    lifeRule: STATE.lifeRule || { surplus: '', surplusMemo: '', short: '', shortMemo: '' }
   };
   try { return JSON.stringify(payload, null, 2); }
   catch (e) { return '{}'; }
@@ -4695,6 +5203,7 @@ function init(){
     try { v = JSON.parse(raw); } catch (e) { v = null; }
     STATE = (v && v.profile) ? normalize(v) : demoState();
   }
+  if (!STATE.lifeAccountId) { var la0 = lifeAccount(); if (la0) STATE.lifeAccountId = la0.id; }
   applyTheme();
   SELECTED = periodOf(todayISO(), STATE.profile.payday);
   YEAR = parseInt(SELECTED.slice(0, 4), 10);
